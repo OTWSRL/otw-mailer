@@ -104,7 +104,7 @@ export function createMailerPlugin(deps: Partial<MailerDeps> = {}): PluginDefini
   const resolved: MailerDeps = { env: deps.env ?? process.env, fetch: deps.fetch }
   const plugin = definePlugin({
     id: 'mailer',
-    version: '1.0.2',
+    version: '1.1.0',
     name: 'Mailer',
     icon: ICON,
     description:
