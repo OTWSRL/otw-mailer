@@ -484,18 +484,3 @@ export async function lastEventFor(db: Database, connection: string): Promise<Lo
 export async function clearEvents(db: Database): Promise<void> {
   await db.delete(events)
 }
-
-/** The dashboard's numbers, in one query: the last 7 days' emails, and how many connections there are. */
-export async function weekSummary(
-  db: Database,
-): Promise<{ sent: number; failed: number; connections: number }> {
-  const [row] = await db
-    .select({
-      sent: sql<number>`(count(*) FILTER (WHERE ${emails.status} = 'sent'))::int`,
-      failed: sql<number>`(count(*) FILTER (WHERE ${emails.status} = 'failed'))::int`,
-      connections: sql<number>`(SELECT count(*) FROM mailer_connections)::int`,
-    })
-    .from(emails)
-    .where(gte(emails.createdAt, sql`now() - interval '7 days'`))
-  return row ?? { sent: 0, failed: 0, connections: 0 }
-}

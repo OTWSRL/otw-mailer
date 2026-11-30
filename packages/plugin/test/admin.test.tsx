@@ -611,7 +611,7 @@ describe('who may use it', () => {
   })
 })
 
-describe('tools, reports and the dashboard', () => {
+describe('tools and reports', () => {
   it('sends a test through one connection, over real SMTP, and reports a failure in words', async () => {
     const received: { to: string[]; subject: string | undefined; html: string }[] = []
     const server = new SMTPServer({
@@ -715,7 +715,14 @@ describe('tools, reports and the dashboard', () => {
     }
   })
 
-  it('counts by day and by subject, and shows the week on the dashboard', async () => {
+  // The plugin's cost on another screen is its menu: it fills none of their slots, so the
+  // dashboard runs no query of Mailer's and loads none of its screens.
+  it('puts nothing on the dashboard', async () => {
+    const harness = await bootMailer()
+    expect(harness.kernel.slot('admin.dashboard')).toEqual([])
+  })
+
+  it('counts by day and by subject', async () => {
     const { connection, env } = resend('main')
     const harness = await bootMailer({
       env,

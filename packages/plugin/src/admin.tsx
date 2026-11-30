@@ -18,7 +18,7 @@ type Bound = ReturnType<typeof Handlers.bind>
  * Registers the admin's screens, actions and settings page by name, path and menu only. Next.js
  * loads every route's code when the server starts, the admin's included, so the screens, the
  * database code and the mailer list are in a module of their own, loaded the first time someone
- * opens a Mailer screen, posts one of its forms or views the dashboard.
+ * opens a Mailer screen or posts one of its forms. Nothing here runs on another screen.
  */
 function register(cms: PluginContext, deps: MailerDeps): void {
   let bound: Promise<Bound> | undefined
@@ -161,14 +161,6 @@ function register(cms: PluginContext, deps: MailerDeps): void {
     title: 'Sending',
     order: 40,
     fields: ['mailer.do_not_send'],
-  })
-
-  // ── Dashboard ──────────────────────────────────────────────────────────────
-
-  cms.slots.fill('admin.dashboard', {
-    // Checked here, so a dashboard viewer who may not manage email never loads the screens.
-    component: async ({ user }) =>
-      cms.auth.can(user, CAPABILITY) ? (await impl()).dashboard(user) : null,
   })
 
   // ── Actions ────────────────────────────────────────────────────────────────

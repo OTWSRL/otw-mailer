@@ -90,9 +90,10 @@ Measured on a production build with one Gmail connection, against the same site 
 plugin:
 
 - **Browsers:** scripts and stylesheets are the same, byte for byte, and visitors' pages are
-  unchanged. Admin pages carry Mailer's menu: about 3.6 KB more HTML.
+  unchanged. Admin screens carry Mailer's menu and nothing else of it: 1.4 KB more HTML (0.25 KB
+  compressed) with OTW CMS 1.11, the dashboard like any other.
 - **Server start:** 29 KB more code loaded and 0.3 MB more memory. Mailer's admin screens load
-  on the first admin visit, never at start.
+  the first time one of them is opened, never at start and never for another screen.
 - **Pages:** nothing, on any page that sends no email.
 - **Each email:** one request to the mail service, three queries (connections, options, the log
   row) and about 1 ms of the server's own time. Only the mailer in use loads: with Gmail,

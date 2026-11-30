@@ -21,7 +21,6 @@ import {
   ConnectionForm,
   ConnectionsScreen,
   CONDITION_ROWS,
-  DashboardWidget,
   EmailScreen,
   LogScreen,
   MailerPicker,
@@ -52,7 +51,6 @@ import {
   setRole,
   topSubjects,
   updateConnection,
-  weekSummary,
   type DayStats,
   type LoggedEmail,
   type LoggedEvent,
@@ -61,7 +59,6 @@ import {
 } from './store'
 import { unseal } from './tokens'
 
-const CAPABILITY = 'mailer.manage'
 const PER_PAGE = 25
 const MAX_CONNECTIONS = 20
 // eslint-disable-next-line no-control-regex
@@ -163,7 +160,7 @@ interface ConnectionData {
 
 /**
  * The admin's screens and actions, bound to the site. Loaded the first time someone opens a Mailer
- * screen, posts one of its forms or views the dashboard: never when the server starts.
+ * screen or posts one of its forms: never when the server starts, and never for another screen.
  */
 export function bind(cms: PluginContext, deps: MailerDeps) {
   const url = {
@@ -461,19 +458,6 @@ export function bind(cms: PluginContext, deps: MailerDeps) {
           }}
         />
       ),
-    },
-
-    async dashboard(user: User) {
-      if (!cms.auth.can(user, CAPABILITY)) return null
-      const summary = await weekSummary(cms.db)
-      return (
-        <DashboardWidget
-          sent={summary.sent}
-          failed={summary.failed}
-          ready={summary.connections > 0}
-          urls={{ log: url.log(), connections: url.connections() }}
-        />
-      )
     },
 
     actions: {

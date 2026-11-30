@@ -1188,35 +1188,3 @@ export function ToolsScreen({
     </>
   )
 }
-
-/** The dashboard's box: the last week at a glance. */
-export function DashboardWidget({
-  sent,
-  failed,
-  ready,
-  urls,
-}: {
-  sent: number
-  failed: number
-  ready: boolean
-  urls: { log: string; connections: string }
-}) {
-  return (
-    <Postbox id="mailer-widget" title="Email">
-      {!ready && (
-        <p>
-          <a href={urls.connections}>Set up a connection</a> so the site can send email.
-        </p>
-      )}
-      <p>
-        Last 7 days: <a href={urls.log}>{sent} sent</a>
-        {failed > 0 && (
-          <>
-            , <a href={`${urls.log}?status=failed`}>{failed} failed</a>
-          </>
-        )}
-        .
-      </p>
-    </Postbox>
-  )
-}

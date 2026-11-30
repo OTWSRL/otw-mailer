@@ -220,9 +220,7 @@ console.log('The packed engine sends.')
       await page.getByLabel('Password').fill('a strong packed password')
       await page.getByRole('button', { name: 'Create administrator' }).click()
       await page.getByRole('status').filter({ hasText: 'Your site is ready.' }).waitFor()
-      // The dashboard's box and the Mailer screens, which load on first use.
-      await page.goto(`${base}/admin`)
-      await page.getByRole('link', { name: 'Set up a connection' }).waitFor()
+      // The Mailer screens, which load on first use.
       await page.goto(`${base}/admin/mailer`)
       await page.getByText('No connection yet').waitFor()
       // A connection saved: the plugin's tables are there, and its forms post.

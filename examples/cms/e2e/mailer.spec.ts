@@ -119,9 +119,27 @@ test('Mailer says what’s missing until a connection is added', async ({ page }
   await expect(page.getByText('No connection yet')).toBeVisible()
   await submenu(page, 'Tools').click()
   await expect(page.getByRole('link', { name: 'Add a connection' })).toBeVisible()
-  // The dashboard points here too.
-  await page.goto('/admin')
-  await expect(page.getByRole('link', { name: 'Set up a connection' })).toBeVisible()
+})
+
+// On a screen that isn't its own, Mailer is its menu and nothing else: no box on the dashboard,
+// no request to it, none of its styles.
+test('adds only its menu to the admin’s other screens', async ({ page }) => {
+  const asked: string[] = []
+  page.on('request', (request) => {
+    const { pathname } = new URL(request.url())
+    if (pathname.startsWith('/api/p/mailer/')) asked.push(pathname)
+  })
+  await signIn(page)
+  for (const path of ['/admin', '/admin/settings']) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await page.waitForLoadState('networkidle')
+    const html = await (await page.request.get(path)).text()
+    expect(html).toContain('<li id="menu-mailer"')
+    // Mailer's own markup and styles are all named mailer-…: its menu's id is the only such name.
+    expect(html.replaceAll('menu-mailer', '')).not.toMatch(/mailer-[a-z]/)
+  }
+  expect(asked).toEqual([])
 })
 
 test('an SMTP connection is added from the mailer picker, and is the primary one', async ({
@@ -316,10 +334,6 @@ test('reports count the emails, and the log exports as CSV', async ({ page }) =>
   await expect(page.getByRole('table', { name: 'Most sent subjects' })).toContainText(
     'Password reset',
   )
-
-  await page.goto('/admin')
-  await expect(page.locator('#mailer-widget')).toContainText(`${inbox.length} sent`)
-  await expect(page.locator('#mailer-widget')).toContainText('2 failed')
 
   await page.goto('/admin/mailer/log')
   const download = page.waitForEvent('download')
